@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Subscription Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 10V3L4 14h7v7l9-11h-7z'/%3E%3C/svg%3E">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/arshia-ab-dev/noto-emoji@main/dist/font.css" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: '#6366f1', 600: '#4f46e5' },
+            card: '#131b2e',
+            cardInner: '#0e1526',
+            bodyDark: '#0b0f19'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-emoji { font-family: 'Noto Color Emoji', sans-serif !important; }
+    .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: 300; font-size: 20px; line-height: 1; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-bodyDark text-slate-100 font-sans min-h-screen p-4 md:p-8 flex items-center justify-center">
+
+  <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- LEFT COLUMN -->
+    <div class="lg:col-span-4 space-y-5">
+      <div class="bg-card border border-slate-800/80 rounded-3xl p-6 text-center shadow-xl">
+        <div class="w-16 h-16 rounded-2xl bg-slate-800/60 border border-slate-700/50 mx-auto flex items-center justify-center text-slate-400 mb-4">
+          <span class="material-symbols-outlined text-4xl">person</span>
+        </div>
+        <h2 id="portalUserName" class="text-xl font-black text-white mb-1">User</h2>
+        <span id="portalUserUuid" class="text-[11px] font-mono text-slate-400 block mb-4 truncate px-2"></span>
+        <div id="portalStatusBadge" class="inline-block px-4 py-1.5 rounded-full text-xs font-black tracking-wider border">ACTIVE</div>
+      </div>
+
+      <div class="bg-card border border-slate-800/80 rounded-3xl p-6 shadow-xl space-y-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase">
+          <span class="material-symbols-outlined text-sm">calendar_month</span><span>Expiration Date</span>
+        </div>
+        <div id="portalExpiry" class="text-2xl font-black text-white tracking-tight">Unlimited</div>
+        <div class="text-xs text-slate-500 font-semibold">Calendar Local</div>
+        <div class="pt-4 mt-2 border-t border-slate-800/80 flex justify-between items-center text-xs">
+          <span class="text-slate-400 font-medium">Connection IP</span>
+          <span id="portalClientIp" class="font-mono text-slate-300 font-bold">127.0.0.1</span>
+        </div>
+      </div>
+
+      <div class="bg-card border border-slate-800/80 rounded-3xl p-6 shadow-xl space-y-4">
+        <div class="flex items-center gap-2 text-xs font-bold text-brand-500 uppercase">
+          <span class="material-symbols-outlined text-sm">support_agent</span><span>Help & Support</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Having trouble connecting? Keep your clients updated or contact support for assistance.</p>
+        <a id="portalTgLink" href="#" target="_blank" class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition">
+          <span class="material-symbols-outlined text-base">send</span><span>Telegram Support</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="lg:col-span-8 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="bg-card border border-slate-800/80 rounded-3xl p-6 shadow-xl">
+          <div class="flex justify-between items-center text-xs font-bold text-slate-400 uppercase mb-3">
+            <span>Total Usage</span><span class="material-symbols-outlined text-sky-400 text-2xl">bar_chart</span>
+          </div>
+          <div class="text-3xl font-black text-white mb-1 tracking-tight"><span id="portalUsedGb">0.00</span> <span class="text-sm font-normal text-slate-400">/ <span id="portalTotalGb">Unlimited</span></span></div>
+          <div id="portalUsageSubtext" class="text-xs text-slate-500 font-semibold">Unlimited Plan</div>
+        </div>
+        <div class="bg-card border border-slate-800/80 rounded-3xl p-6 shadow-xl">
+          <div class="flex justify-between items-center text-xs font-bold text-slate-400 uppercase mb-3">
+            <span>Status Telemetry</span><span class="material-symbols-outlined text-emerald-400 text-2xl">bolt</span>
+          </div>
+          <div id="portalOnlineStatus" class="text-3xl font-black text-emerald-400 mb-1 tracking-tight">Online</div>
+          <div id="portalEndpointsCount" class="text-xs text-slate-500 font-semibold">Endpoints Available</div>
+        </div>
+      </div>
+
+      <!-- Filter Controls Box -->
+      <div class="bg-card border border-slate-800/80 rounded-3xl p-6 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2"><span class="material-symbols-outlined text-brand-500">tune</span><span class="text-sm font-bold text-white">Customize Subscription Filter</span></div>
+          <span id="liveCounter" class="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold">Calculating...</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div><label class="block font-bold text-slate-400 uppercase mb-1.5">Select Ports</label><div id="portalPortsList" class="flex flex-wrap gap-2"></div></div>
+          <div><label class="block font-bold text-slate-400 uppercase mb-1.5">Clean Hosts</label><div id="portalHostsList" class="flex flex-wrap gap-2 max-h-24 overflow-y-auto"></div></div>
+          <div class="space-y-2">
+            <label class="block font-bold text-slate-400 uppercase mb-1">Max Ping (ms - 0 for all)</label>
+            <div class="flex items-center gap-2"><input type="number" id="fPing" value="0" min="0" step="50" oninput="updateFilters()" class="w-24 bg-cardInner border border-slate-800 rounded-lg p-2 font-mono text-white text-xs"><label class="flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer"><input type="checkbox" id="fIncPing" onchange="updateFilters()" class="rounded text-brand-600" checked><span>Include untested</span></label></div>
+          </div>
+          <div class="space-y-2">
+            <label class="block font-bold text-slate-400 uppercase mb-1">Min Speed (Mbps - 0 for all)</label>
+            <div class="flex items-center gap-2"><input type="number" id="fSpeed" value="0" min="0" step="1" oninput="updateFilters()" class="w-24 bg-cardInner border border-slate-800 rounded-lg p-2 font-mono text-white text-xs"><label class="flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer"><input type="checkbox" id="fIncSpeed" onchange="updateFilters()" class="rounded text-brand-600" checked><span>Include untested</span></label></div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-400 uppercase mb-1">Sort Nodes</label>
+            <select id="fSort" onchange="updateFilters()" class="w-full bg-cardInner border border-slate-800 rounded-lg p-2 text-xs text-slate-300">
+              <option value="default">Default Order</option>
+              <option value="latency">⚡ Lowest Ping First</option>
+              <option value="speed">🚀 Highest Speed First</option>
+            </select>
+          </div>
+          <div><label class="block font-bold text-slate-400 uppercase mb-1">Max Configs Limit (0 = All)</label><input type="number" id="fLimit" value="0" min="0" step="10" oninput="updateFilters()" class="w-full bg-cardInner border border-slate-800 rounded-lg p-2 font-mono text-white text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Links Box -->
+      <div class="bg-card border border-slate-800/80 rounded-3xl p-6 md:p-8 shadow-xl space-y-6">
+        <div class="bg-cardInner border border-slate-800/90 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center gap-2"><span class="text-sm font-bold text-white">Universal Auto-Detecting Link</span><span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase">Recommended</span></div>
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input type="text" readonly id="urlAuto" class="flex-1 bg-slate-900/90 border border-slate-700/60 rounded-xl px-3.5 py-2.5 font-mono text-xs text-slate-300">
+            <div class="flex gap-2">
+              <button onclick="copyToClipboard('urlAuto')" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 transition shrink-0"><span class="material-symbols-outlined text-base">content_copy</span><span>Copy</span></button>
+              <button onclick="openQR($('#urlAuto').val(), 'Universal Auto-Detect')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center justify-center"><span class="material-symbols-outlined text-base">qr_code</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Available Formats</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-cardInner border border-slate-800/90 rounded-2xl p-4 space-y-2">
+              <div class="flex justify-between items-center"><span class="text-xs font-bold text-white">Raw Configs</span><span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">RAW</span></div>
+              <div class="flex gap-2"><input type="text" readonly id="urlRaw" class="flex-1 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-slate-400"><button onclick="copyToClipboard('urlRaw')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Copy</button><button onclick="openQR($('#urlRaw').val(), 'Raw URI')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><span class="material-symbols-outlined text-sm">qr_code</span></button></div>
+            </div>
+            <div class="bg-cardInner border border-slate-800/90 rounded-2xl p-4 space-y-2">
+              <div class="flex justify-between items-center"><span class="text-xs font-bold text-white">Base64 (V2Ray / Shadowrocket)</span><span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">BASE64</span></div>
+              <div class="flex gap-2"><input type="text" readonly id="urlB64" class="flex-1 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-slate-400"><button onclick="copyToClipboard('urlB64')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Copy</button><button onclick="openQR($('#urlB64').val(), 'Base64')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><span class="material-symbols-outlined text-sm">qr_code</span></button></div>
+            </div>
+            <div class="bg-cardInner border border-slate-800/90 rounded-2xl p-4 space-y-2">
+              <div class="flex justify-between items-center"><span class="text-xs font-bold text-white">Clash Meta (YAML)</span><span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">CLASH</span></div>
+              <div class="flex gap-2"><input type="text" readonly id="urlClash" class="flex-1 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-slate-400"><button onclick="copyToClipboard('urlClash')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Copy</button><button onclick="openQR($('#urlClash').val(), 'Clash Meta')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><span class="material-symbols-outlined text-sm">qr_code</span></button></div>
+            </div>
+            <div class="bg-cardInner border border-slate-800/90 rounded-2xl p-4 space-y-2">
+              <div class="flex justify-between items-center"><span class="text-xs font-bold text-white">Sing-box (JSON)</span><span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400">SINGBOX</span></div>
+              <div class="flex gap-2"><input type="text" readonly id="urlSingbox" class="flex-1 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-slate-400"><button onclick="copyToClipboard('urlSingbox')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Copy</button><button onclick="openQR($('#urlSingbox').val(), 'Sing-box')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><span class="material-symbols-outlined text-sm">qr_code</span></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="qrModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-card border border-slate-800 rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-4">
+      <h3 id="qrTitle" class="text-base font-bold text-white">Scan QR Code</h3>
+      <div id="qrTarget" class="bg-white p-4 rounded-2xl inline-block mx-auto shadow-inner"></div>
+      <p class="text-xs text-slate-400">Scan with your VPN client application.</p>
+      <button onclick="$('#qrModal').addClass('hidden').removeClass('flex');" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl text-xs font-bold transition">Close</button>
+    </div>
+  </div>
+
+  <!-- Subscription JSON data -->
+  <script id="sub-data" type="application/json">{{SUB_DATA}}</script>
+
+  <script>
+    const subData = JSON.parse(document.getElementById('sub-data').textContent);
+    const user = subData.user;
+    const config = subData.config;
+    const host = subData.host;
+    const clientIp = subData.clientIp;
+    const subBase = `https://${host}/${config.subPath}?user=${user.uuid}`;
+    const proxyList = config.proxyList || [];
+
+    const cleanPorts = (config.cleanPorts || "443").split(",").map(p => p.trim()).filter(Boolean);
+    const cleanHostsLines = (config.cleanHosts || "").split("\n").map(l => l.trim()).filter(Boolean);
+    const cleanHosts = cleanHostsLines.map(line => {
+      const [addr, comment] = line.split("#").map(s => s.trim());
+      return { addr, label: comment || addr };
+    });
+
+    function parseNum(str, isFloat) {
+      if (!str || str === 'Untested' || str === 'Fail') return null;
+      const m = str.match(isFloat ? /([\d.]+)/ : /(\d+)/);
+      return m ? (isFloat ? parseFloat(m[1]) : parseInt(m[1])) : null;
+    }
+
+    function updateFilters() {
+      const selectedPorts = $('.filter-port:checked').map((_, el) => $(el).val()).get();
+      const selectedHosts = $('.filter-host:checked').map((_, el) => $(el).val()).get();
+      const maxPing = parseInt($('#fPing').val()) || 0; const incPing = $('#fIncPing').is(':checked');
+      const minSpeed = parseFloat($('#fSpeed').val()) || 0; const incSpeed = $('#fIncSpeed').is(':checked');
+      const sort = $('#fSort').val(); const limit = parseInt($('#fLimit').val()) || 0;
+
+      let matchedProxies = proxyList.filter(p => {
+        const pVal = parseNum(p.latency, false); const sVal = parseNum(p.speed, true);
+        if (maxPing > 0) { if (pVal === null) { if (!incPing) return false; } else if (pVal <= 0 || pVal > maxPing) return false; }
+        if (minSpeed > 0) { if (sVal === null) { if (!incSpeed) return false; } else if (sVal <= 0 || sVal < minSpeed) return false; }
+        return true;
+      });
+
+      const totalMatched = (matchedProxies.length * selectedPorts.length * selectedHosts.length) + (selectedPorts.length * selectedHosts.length);
+      const willExport = limit > 0 ? Math.min(limit, totalMatched) : totalMatched;
+      $('#liveCounter').text(`Matched: ${totalMatched} | Exporting: ${willExport}`);
+
+      const params = new URLSearchParams();
+      if (selectedPorts.length > 0 && selectedPorts.length < cleanPorts.length) params.set('ports', selectedPorts.join(','));
+      if (selectedHosts.length > 0 && selectedHosts.length < cleanHosts.length) params.set('hosts', selectedHosts.join(','));
+      if (maxPing > 0) { params.set('maxPing', maxPing); if (incPing) params.set('incUntestedPing', 'true'); }
+      if (minSpeed > 0) { params.set('minSpeed', minSpeed); if (incSpeed) params.set('incUntestedSpeed', 'true'); }
+      if (sort !== 'default') params.set('sort', sort);
+      if (limit > 0) params.set('maxConfigs', limit);
+
+      const qs = params.toString() ? '&' + params.toString() : '';
+      const currentUrl = subBase + qs;
+
+      $('#urlAuto').val(currentUrl);
+      $('#urlRaw').val(currentUrl + '&format=raw');
+      $('#urlB64').val(currentUrl + '&format=base64');
+      $('#urlClash').val(currentUrl + '&format=clash');
+      $('#urlSingbox').val(currentUrl + '&format=singbox');
+    }
+
+    function copyToClipboard(id) {
+      navigator.clipboard.writeText($('#' + id).val());
+      alert("Subscription URL copied to clipboard!");
+    }
+
+    function openQR(url, title) {
+      $('#qrTitle').text(title);
+      $('#qrTarget').empty();
+      new QRCode(document.getElementById("qrTarget"), { text: url, width: 200, height: 200, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.M });
+      $('#qrModal').removeClass('hidden').addClass('flex');
+    }
+
+    $(document).ready(function() {
+      // Initialize portal widgets.
+      const usedGB = ((user.usedBytes || 0) / 1073741824).toFixed(2);
+      const totalGB = user.quotaGB > 0 ? `${user.quotaGB} GB` : "Unlimited";
+      const isExpired = user.expireDate && new Date(user.expireDate).getTime() < Date.now();
+      const isOverQuota = user.quotaGB > 0 && (user.usedBytes || 0) >= user.quotaGB * 1073741824;
+      const isBlocked = !user.isEnabled || isExpired || isOverQuota;
+
+      $('#portalUserName').text(user.name);
+      $('#portalUserUuid').text(user.uuid);
+      $('#portalExpiry').text(user.expireDate || 'Unlimited');
+      $('#portalClientIp').text(clientIp);
+      $('#portalUsedGb').text(usedGB);
+      $('#portalTotalGb').text(totalGB);
+      $('#portalEndpointsCount').text(`${proxyList.length} Endpoints Available`);
+
+      if (config.telegramSupport) {
+        const tg = config.telegramSupport.startsWith('http') ? config.telegramSupport : `https://t.me/${config.telegramSupport.replace('@', '')}`;
+        $('#portalTgLink').attr('href', tg);
+      }
+
+      if (isBlocked) {
+        $('#portalStatusBadge').text(user.isEnabled ? (isOverQuota ? "OVER QUOTA" : "EXPIRED") : "DISABLED")
+          .addClass("bg-rose-500/10 border-rose-500/30 text-rose-500");
+        $('#portalOnlineStatus').text("Blocked").removeClass("text-emerald-400").addClass("text-rose-500");
+      } else {
+        $('#portalStatusBadge').text("ACTIVE").addClass("bg-emerald-500/10 border-emerald-500/30 text-emerald-400");
+      }
+
+      // Port and host checkboxes.
+      $('#portalPortsList').html(cleanPorts.map(p => `
+        <label class="flex items-center gap-1.5 bg-cardInner px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer text-slate-300">
+          <input type="checkbox" value="${p}" class="filter-port rounded text-brand-600 focus:ring-0" checked onchange="updateFilters()">
+          <span class="font-mono font-bold">${p}</span>
+        </label>
+      `).join(''));
+
+      $('#portalHostsList').html(cleanHosts.map(h => `
+        <label class="flex items-center gap-1.5 bg-cardInner px-2 py-1 rounded-lg border border-slate-800 cursor-pointer text-[11px]">
+          <input type="checkbox" value="${h.addr}" class="filter-host rounded text-brand-600 focus:ring-0" checked onchange="updateFilters()">
+          <span class="text-sky-400 font-bold font-mono">${h.label}</span>
+        </label>
+      `).join(''));
+
+      updateFilters();
+    });
+  </script>
+</body>
+</html>

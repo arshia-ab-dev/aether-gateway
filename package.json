@@ -1,0 +1,35 @@
+{
+  "name": "aether-gateway",
+  "version": "3.6.0",
+  "description": "Enterprise-grade VLESS + SOCKS5 Multi-Relay Platform on Cloudflare Workers & D1 Database",
+  "main": "dist/worker.js",
+  "bin": {
+    "aether-gateway": "./bin/cli.js"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "predeploy": "npm run build",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "tail": "wrangler tail",
+    "d1:create": "wrangler d1 create aether-gateway-db"
+  },
+  "keywords": [
+    "vless",
+    "socks5",
+    "cloudflare-workers",
+    "d1-database",
+    "proxy",
+    "vpn",
+    "clash",
+    "sing-box"
+  ],
+  "author": "Arshia Ab <arshia.ab.dev@proton.com>",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "html-minifier-terser": "^7.2.0",
+    "wrangler": "^4.131.0"
+  }
+}

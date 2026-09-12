@@ -1,0 +1,11 @@
+# Cloudflare local cache & secrets
+.wrangler/
+.dev.vars
+*.log
+
+# Dependencies
+node_modules/
+
+# OS metadata
+.DS_Store
+Thumbs.db

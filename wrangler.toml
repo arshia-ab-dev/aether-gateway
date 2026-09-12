@@ -1,0 +1,14 @@
+name = "aether-gateway"
+main = "dist/worker.js"
+compatibility_date = "2024-09-23"
+
+# Cloudflare D1 Database binding
+# Run: npm run d1:create to generate a database, then paste the returned ID below
+[[d1_databases]]
+binding = "DB"
+database_name = "aether-gateway-db"
+database_id = ""
+
+# Automated background health-check cron trigger (runs every 15 minutes)
+[triggers]
+crons = ["*/15 * * * *"]
